@@ -23,6 +23,7 @@ Grönskott is an independent project and is not affiliated with or endorsed by t
 - Per-element opacity, shadow, fill
 - Custom color picker alongside the palette
 - Drag-and-drop image import
+- Paste an image from the clipboard (⌘V) onto the screenshot, e.g. a second screenshot
 - Image effects: grayscale, invert, border, drop shadow, torn edge
 - Undo/redo
 - Export as PNG or JPEG, copy to clipboard, or copy and close in one step
@@ -87,6 +88,7 @@ If you intend to distribute this outside of direct builds (e.g. via the Mac App 
 | C | Crop |
 | ⌘C | Copy to clipboard |
 | ⇧⌘C | Copy and close the editor |
+| ⌘V | Paste clipboard image as a movable element |
 | ⌘S | Save to the chosen folder |
 | ⇧⌘S | Save as… |
 | ⌘Z / ⇧⌘Z | Undo / redo |

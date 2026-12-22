@@ -9,6 +9,7 @@ let paletteColors: [Color] = [
 
 enum DrawingTool: String, CaseIterable, Identifiable {
     case select, arrow, line, rect, roundedRect, ellipse, pen, speechBubble, highlight, text, blur, counter, crop
+    case image   // pasted from the clipboard (⌘V); not in the toolbar
 
     var id: Self { self }
 
@@ -27,6 +28,7 @@ enum DrawingTool: String, CaseIterable, Identifiable {
         case .blur:         return "Sudda"
         case .counter:      return "Steg"
         case .crop:         return "Beskär"
+        case .image:        return "Bild"
         }
     }
 
@@ -45,6 +47,7 @@ enum DrawingTool: String, CaseIterable, Identifiable {
         case .blur:         return "aqi.medium"
         case .counter:      return "1.circle"
         case .crop:         return "crop"
+        case .image:        return "photo"
         }
     }
 
@@ -64,6 +67,7 @@ enum DrawingTool: String, CaseIterable, Identifiable {
         case .blur:         return "o"
         case .counter:      return "n"
         case .crop:         return "c"
+        case .image:        return nil
         }
     }
 
@@ -120,6 +124,7 @@ struct DrawingElement: Identifiable {
     var highlightMode: HighlightMode = .text
     var blurMode: BlurMode = .pixelate
     var opacity: CGFloat = 1.0
+    var image: NSImage? = nil       // .image only
 
     var effectiveColor: Color {
         customColor ?? (colorIndex < paletteColors.count ? paletteColors[colorIndex] : .red)
@@ -134,7 +139,7 @@ extension DrawingElement {
         switch tool {
         case .select, .crop:
             return false
-        case .rect, .roundedRect, .ellipse, .highlight, .blur, .speechBubble:
+        case .rect, .roundedRect, .ellipse, .highlight, .blur, .speechBubble, .image:
             return boundingRect.insetBy(dx: -tol, dy: -tol).contains(point)
         case .arrow, .line:
             return segmentDistance(point, a: start, b: end) < tol
@@ -234,7 +239,8 @@ extension DrawingElement {
             colorIndex: colorIndex, customColor: customColor,
             strokeWidth: strokeWidth, points: points, text: text,
             counter: counter, isFilled: isFilled, hasShadow: hasShadow,
-            highlightMode: highlightMode, blurMode: blurMode, opacity: opacity
+            highlightMode: highlightMode, blurMode: blurMode, opacity: opacity,
+            image: image
         )
     }
 

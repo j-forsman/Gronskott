@@ -95,6 +95,7 @@ enum ImageExporter {
         case .highlight:    drawHighlight(el, ctx: ctx, cgColor: cgColor, imgH: imgH)
         case .text:         drawText(el, ctx: ctx, imgH: imgH)
         case .counter:      drawCounter(el, ctx: ctx, cgColor: cgColor, imgH: imgH)
+        case .image:        el.image?.draw(in: exportRect(el, imgH: imgH))
         case .select, .crop, .blur: break
         }
     }

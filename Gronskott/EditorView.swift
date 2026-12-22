@@ -103,6 +103,9 @@ struct EditorView: View {
             Button("") { duplicateSelected() }
                 .keyboardShortcut("d", modifiers: .command)
                 .hidden()
+            Button("") { pasteImage() }
+                .keyboardShortcut("v", modifiers: .command)
+                .hidden()
             // Arrow nudge — 1 px; 10 px with Shift
             Button("") { nudge(dx: -1,  dy: 0)  }.keyboardShortcut(.leftArrow,  modifiers: []).hidden()
             Button("") { nudge(dx:  1,  dy: 0)  }.keyboardShortcut(.rightArrow, modifiers: []).hidden()
@@ -544,6 +547,9 @@ struct EditorView: View {
 
         case .blur:
             renderBlurPreview(el, in: &ctx)
+
+        case .image:
+            if let img = el.image { ctx.draw(ctx.resolve(Image(nsImage: img)), in: el.boundingRect) }
 
         case .counter:
             renderCounter(el, color: color, in: &ctx)
@@ -994,7 +1000,7 @@ struct EditorView: View {
         }
         let colorItem = NSMenuItem(title: "Färg", action: nil, keyEquivalent: "")
         colorItem.submenu = colors
-        menu.addItem(colorItem)
+        if el.tool != .image { menu.addItem(colorItem) }
 
         if el.tool != .blur && el.tool != .highlight {
             let sizes = NSMenu()
@@ -1005,7 +1011,7 @@ struct EditorView: View {
             let sizeItem = NSMenuItem(title: el.tool == .text ? "Textstorlek" : "Tjocklek",
                                       action: nil, keyEquivalent: "")
             sizeItem.submenu = sizes
-            menu.addItem(sizeItem)
+            if el.tool != .image { menu.addItem(sizeItem) }
             if el.tool.isShapeWithFill {
                 menu.addItem(ClosureMenuItem("Fyll", checked: el.isFilled, handler: change { $0.isFilled.toggle() }))
             }
@@ -1069,6 +1075,29 @@ struct EditorView: View {
         elements.append(copy)
         selectedElementID = copy.id
         redoStack.removeAll()
+    }
+
+    // ⌘V: drop the clipboard image onto the screenshot as a movable, resizable element.
+    // ponytail: blur/pixelate sample only the base image, so over a pasted image they show
+    // blurred base pixels (still covers it). Flatten pasted images into the base if that matters.
+    private func pasteImage() {
+        if showingTextInput {   // the text prompt's field owns ⌘V
+            NSApp.sendAction(#selector(NSText.paste(_:)), to: nil, from: nil)
+            return
+        }
+        guard let img = NSImage(pasteboard: .general),
+              img.size.width > 0, img.size.height > 0 else { return }
+        // Logical points, like the base image; shrink to fit if it is bigger.
+        let fit = min(1, image.size.width / img.size.width, image.size.height / img.size.height)
+        let size = CGSize(width: img.size.width * fit, height: img.size.height * fit)
+        let origin = CGPoint(x: (image.size.width - size.width) / 2, y: (image.size.height - size.height) / 2)
+        let el = DrawingElement(tool: .image, start: origin,
+                                end: CGPoint(x: origin.x + size.width, y: origin.y + size.height),
+                                colorIndex: 0, strokeWidth: 0, image: img)
+        elements.append(el)
+        redoStack.removeAll()
+        selectedTool = .select
+        selectedElementID = el.id
     }
 
     private func nudge(dx: CGFloat, dy: CGFloat) {
